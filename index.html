@@ -1,0 +1,2544 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Movie & Series Recommender</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface-2: #1e1e1e;
+      --surface-3: #252525;
+      --border: #2a2a2a;
+      --yellow: #f5c518;
+      --yellow-dim: rgba(245, 197, 24, .15);
+      --text: #e8e8e8;
+      --text-muted: #888;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --info: #5dade2;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      min-height: 100vh;
+      line-height: 1.7
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 100px
+    }
+
+    header {
+      text-align: center;
+      padding: 26px 0 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px
+    }
+
+    header h1 {
+      font-size: 1.9rem;
+      color: var(--yellow);
+      font-weight: 800;
+      letter-spacing: -.5px
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: .92rem;
+      margin-top: 6px
+    }
+
+    .tmdb-badge {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: .7rem;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 3px 12px;
+      border-radius: 20px
+    }
+
+    .tmdb-badge a {
+      color: var(--yellow);
+      text-decoration: none
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+      overflow-x: auto
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all .2s
+    }
+
+    .tab-btn.active {
+      background: var(--yellow);
+      color: #000
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: var(--text);
+      background: var(--surface-2)
+    }
+
+    .tab-panel {
+      display: none
+    }
+
+    .tab-panel.active {
+      display: block
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      color: var(--yellow);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    .card h2 .num {
+      background: var(--yellow);
+      color: #000;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    input[type=text],
+    input[type=number],
+    select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: .92rem;
+      outline: none;
+      transition: border-color .2s
+    }
+
+    input[type=text] {
+      flex: 1;
+      min-width: 200px
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--yellow)
+    }
+
+    select {
+      cursor: pointer;
+      min-width: 110px
+    }
+
+    button {
+      font-family: inherit;
+      font-size: .88rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+      white-space: nowrap
+    }
+
+    button:active {
+      transform: scale(.97)
+    }
+
+    button:disabled {
+      opacity: .45;
+      cursor: not-allowed
+    }
+
+    .btn-yellow {
+      background: var(--yellow);
+      color: #000
+    }
+
+    .btn-yellow:hover:not(:disabled) {
+      opacity: .9
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text)
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--yellow);
+      color: var(--yellow)
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 5px 10px;
+      font-size: .78rem
+    }
+
+    .btn-danger:hover {
+      background: rgba(231, 76, 60, .1)
+    }
+
+    .btn-info {
+      background: transparent;
+      border: 1px solid var(--info);
+      color: var(--info)
+    }
+
+    .btn-info:hover:not(:disabled) {
+      background: rgba(93, 173, 226, .12)
+    }
+
+    .btn-success {
+      background: transparent;
+      border: 1px solid var(--success);
+      color: var(--success)
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: rgba(46, 204, 113, .12)
+    }
+
+    .btn-sm {
+      padding: 5px 11px;
+      font-size: .78rem
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 8px
+    }
+
+    .filter-field label {
+      display: block;
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-bottom: 4px
+    }
+
+    .filter-field input,
+    .filter-field select {
+      width: 100%
+    }
+
+    .genre-box {
+      grid-column: 1/-1;
+      max-height: 120px;
+      overflow-y: auto;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px
+    }
+
+    .genre-chip {
+      font-size: .76rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      transition: all .15s
+    }
+
+    .genre-chip:hover {
+      border-color: var(--yellow)
+    }
+
+    .genre-chip.selected {
+      background: var(--yellow);
+      color: #000;
+      border-color: var(--yellow)
+    }
+
+    .media-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 500px;
+      overflow-y: auto;
+      padding-left: 2px
+    }
+
+    .media-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      transition: border-color .2s
+    }
+
+    .media-item:hover {
+      border-color: var(--surface-3)
+    }
+
+    .media-item .order {
+      width: 24px;
+      height: 24px;
+      background: var(--yellow-dim);
+      color: var(--yellow);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .74rem;
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    .media-item .thumb {
+      width: 34px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #222;
+      flex-shrink: 0
+    }
+
+    .media-item .info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .media-item .info .title {
+      font-weight: 600;
+      font-size: .9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .media-item .info .meta {
+      font-size: .74rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .type-badge {
+      font-size: .66rem;
+      padding: 1px 7px;
+      border-radius: 10px;
+      border: 1px solid var(--border)
+    }
+
+    .type-movie {
+      color: var(--info);
+      border-color: var(--info)
+    }
+
+    .type-tv {
+      color: #a569bd;
+      border-color: #a569bd
+    }
+
+    .badge-unresolved {
+      font-size: .66rem;
+      padding: 1px 7px;
+      border-radius: 10px;
+      background: rgba(231, 76, 60, .15);
+      color: var(--danger)
+    }
+
+    .media-item .actions {
+      display: flex;
+      gap: 3px;
+      flex-shrink: 0
+    }
+
+    .search-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      max-height: 520px;
+      overflow-y: auto
+    }
+
+    .search-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .search-item:hover {
+      border-color: var(--yellow);
+      background: var(--surface-3)
+    }
+
+    .search-item img {
+      width: 44px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 4px;
+      background: #222;
+      flex-shrink: 0
+    }
+
+    .search-item .info {
+      flex: 1;
+      min-width: 0
+    }
+
+    .search-item .info .title {
+      font-weight: 600;
+      font-size: .9rem
+    }
+
+    .search-item .info .sub {
+      font-size: .74rem;
+      color: var(--text-muted);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .search-item .info .overview {
+      font-size: .74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden
+    }
+
+    .rec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 8px
+    }
+
+    .rec-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: all .2s;
+      display: flex;
+      flex-direction: column
+    }
+
+    .rec-card:hover {
+      border-color: var(--yellow);
+      transform: translateY(-2px)
+    }
+
+    .rec-card .poster {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      background: #222;
+      display: block
+    }
+
+    .rec-card .poster-placeholder {
+      width: 100%;
+      aspect-ratio: 2/3;
+      background: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #444;
+      font-size: .8rem
+    }
+
+    .rec-card .body {
+      padding: 10px 12px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column
+    }
+
+    .rec-card .body .title {
+      font-weight: 700;
+      font-size: .9rem;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer
+    }
+
+    .rec-card .body .title:hover {
+      color: var(--yellow)
+    }
+
+    .rec-card .body .sub {
+      font-size: .72rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap
+    }
+
+    .rec-card .body .overview {
+      font-size: .72rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      flex: 1;
+      margin-bottom: 6px
+    }
+
+    .rec-card .body .score-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      margin-bottom: 6px;
+      font-size: .76rem
+    }
+
+    .rec-card .body .score-row .stars {
+      color: var(--yellow);
+      font-weight: 700
+    }
+
+    .rec-card .body .score-row .match {
+      color: var(--text-muted)
+    }
+
+    .rec-card .body .actions {
+      display: flex;
+      gap: 4px
+    }
+
+    .rec-card .body .actions button {
+      flex: 1;
+      font-size: .74rem;
+      padding: 6px 4px
+    }
+
+    .rec-card.added {
+      opacity: .6
+    }
+
+    .rec-card.watched-mark {
+      border-color: var(--success)
+    }
+
+    .stats-hero {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center
+    }
+
+    .stat-box .val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--yellow);
+      line-height: 1.2
+    }
+
+    .stat-box .lbl {
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-top: 4px
+    }
+
+    .stat-section {
+      margin-bottom: 20px
+    }
+
+    .stat-section h3 {
+      font-size: .95rem;
+      color: var(--yellow);
+      margin-bottom: 10px;
+      font-weight: 700
+    }
+
+    /* ===== FIX: bars now actually render (display:block for the fill) ===== */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: .82rem
+    }
+
+    .bar-row .name {
+      width: 140px;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .bar-row .bar-bg {
+      flex: 1;
+      height: 16px;
+      background: var(--surface-3);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      display: block
+    }
+
+    .bar-row .bar-fill {
+      display: block;
+      height: 100%;
+      min-width: 2px;
+      background: linear-gradient(90deg, var(--yellow), #e0a800);
+      border-radius: 8px;
+      transition: width .4s
+    }
+
+    .bar-row .val {
+      width: 40px;
+      text-align: left;
+      color: var(--text-muted);
+      font-size: .76rem;
+      flex-shrink: 0
+    }
+
+    .stat-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px
+    }
+
+    @media(max-width:700px) {
+      .stat-cols {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .status {
+      text-align: center;
+      padding: 20px 12px;
+      color: var(--text-muted);
+      font-size: .9rem
+    }
+
+    .status.error {
+      color: var(--danger)
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border);
+      border-top-color: var(--yellow);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-left: 8px;
+      vertical-align: middle
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    .progress-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px
+    }
+
+    .progress-overlay.show {
+      display: flex
+    }
+
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center
+    }
+
+    .progress-box h3 {
+      color: var(--yellow);
+      font-size: 1rem;
+      margin-bottom: 14px
+    }
+
+    .progress-box .msg {
+      font-size: .85rem;
+      color: var(--text-muted);
+      margin-bottom: 14px
+    }
+
+    .progress-box .progress-outer {
+      height: 8px;
+      background: var(--surface-3);
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .progress-box .progress-inner {
+      height: 100%;
+      background: var(--yellow);
+      width: 0%;
+      transition: width .3s;
+      border-radius: 4px
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: .88rem;
+      z-index: 3000;
+      opacity: 0;
+      transition: opacity .3s;
+      pointer-events: none;
+      max-width: 90vw;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, .5)
+    }
+
+    .toast.show {
+      opacity: 1
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+      color: var(--danger)
+    }
+
+    .toast.success {
+      border-color: var(--yellow);
+      color: var(--yellow)
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 18px 0;
+      font-size: .86rem
+    }
+
+    .hint {
+      font-size: .74rem;
+      color: var(--text-muted);
+      margin-top: 6px
+    }
+
+    .hint a {
+      color: var(--yellow);
+      text-decoration: none
+    }
+
+    .subtab {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px
+    }
+
+    .subtab button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    .subtab button.active {
+      background: var(--yellow);
+      color: #000
+    }
+
+    .social-btn {
+      font-size: .78rem;
+      padding: 5px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .2s;
+      font-family: inherit
+    }
+
+    .social-btn:hover {
+      border-color: #fff;
+      color: #fff
+    }
+
+    .social-btn svg {
+      flex-shrink: 0
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <header>
+      <h1 data-i18n="appTitle">🎬 Smart Movie &amp; Series Recommender</h1>
+      <p data-i18n="appSubtitle">We analyze your taste and find the best unseen recommendations for you</p>
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap">
+        <button id="langToggleBtn" class="btn-outline btn-sm" style="border-radius:20px">🌐 EN / FA</button>
+        <a href="https://x.com/aref_baravardeh" target="_blank" rel="noopener" class="social-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path
+              d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg>
+          <span data-i18n="twitter">Twitter</span>
+        </a>
+        <a href="https://github.com/bolddev" target="_blank" rel="noopener" class="social-btn">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <path
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+          </svg>
+          <span data-i18n="github">GitHub</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-main" data-i18n="tabRecs">🎯 Recommendations</button>
+      <button class="tab-btn" data-tab="tab-profile" data-i18n="tabProfile">👤 Profile &amp; Stats</button>
+      <button class="tab-btn" data-tab="tab-settings" data-i18n="tabSettings">⚙️ Settings</button>
+    </div>
+
+    <div class="tab-panel active" id="tab-main">
+      <div class="card">
+        <h2><span class="num">1</span> <span data-i18n="step1Title">Search &amp; add a movie or series</span></h2>
+        <div class="row">
+          <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder"
+            placeholder="Search for a movie or series...">
+          <button class="btn-yellow" id="searchBtn" data-i18n="searchBtn">Search</button>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">2</span> <span data-i18n="step2Title">Smart recommendation filters</span> <button
+            class="btn-outline btn-sm" id="toggleFiltersBtn" style="margin-inline-start:auto">▾</button></h2>
+        <div id="filtersBody" style="display:none">
+          <div class="filters-grid">
+            <div class="filter-field"><label data-i18n="filterYearFrom">From year</label><input type="number"
+                id="yearFrom" data-i18n-placeholder="filterYearFromPh" placeholder="e.g. 1990" min="1900" max="2030">
+            </div>
+            <div class="filter-field"><label data-i18n="filterYearTo">To year</label><input type="number" id="yearTo"
+                data-i18n-placeholder="filterYearToPh" placeholder="e.g. 2025" min="1900" max="2030"></div>
+            <div class="filter-field"><label data-i18n="filterType">Type</label>
+              <select id="mediaTypeFilter">
+                <option value="all" data-i18n="filterTypeAll">All</option>
+                <option value="movie" data-i18n="filterTypeMovie">Movies only</option>
+                <option value="tv" data-i18n="filterTypeTv">TV only</option>
+              </select>
+            </div>
+            <div class="filter-field"><label data-i18n="filterMinRating">Minimum rating</label>
+              <select id="minRatingFilter">
+                <option value="0" data-i18n="filterMinRatingAll">All</option>
+                <option value="6" data-i18n="filterMinRating6">6+</option>
+                <option value="7" data-i18n="filterMinRating7">7+</option>
+                <option value="7.5" data-i18n="filterMinRating75">7.5+</option>
+                <option value="8" data-i18n="filterMinRating8">8+</option>
+              </select>
+            </div>
+            <div class="filter-field" style="grid-column:1/-1"><label data-i18n="filterGenres">Genres (multiple)</label>
+            </div>
+            <div class="genre-box" id="genreBox"></div>
+          </div>
+          <div class="hint" data-i18n="filterGenreHint">If no genre is selected, the genre filter is not applied.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">3</span> <span data-i18n="step3Title">My lists</span></h2>
+        <div class="subtab">
+          <button class="active" data-subtab="favs"><span data-i18n="subtabFavs">❤️ Favorites</span> <span
+              id="favCount"></span></button>
+          <button data-subtab="watched"><span data-i18n="subtabWatched">👁 Watched</span> <span
+              id="watchedCount"></span></button>
+        </div>
+        <div id="favsPanel">
+          <ul id="favoriteList" class="media-list"></ul>
+          <div id="favoriteEmpty" class="empty-state" data-i18n="favsEmpty">You have not added any titles yet.</div>
+        </div>
+        <div id="watchedPanel" style="display:none">
+          <ul id="watchedList" class="media-list"></ul>
+          <div id="watchedEmpty" class="empty-state" data-i18n="watchedEmpty">You have not added anything to watched
+            yet.</div>
+        </div>
+        <div style="margin-top:14px;text-align:center">
+          <button class="btn-outline" id="shareFavsBtn" data-i18n="shareFavsBtn">📋 Copy favorites list</button>
+          <button class="btn-yellow" id="recommendBtn"
+            style="font-size:1rem;padding:12px 36px;border-radius:12px;margin-inline-start:8px" disabled
+            data-i18n="recommendBtn">🎯 Get smart recommendations</button>
+        </div>
+      </div>
+
+      <div class="card" id="recSection" style="display:none">
+        <h2><span class="num">4</span> <span data-i18n="recsTitle">Special recommendations for you</span></h2>
+        <div id="recStatus" class="status"></div>
+        <div class="progress-bar" style="display:none" id="recProgressBar">
+          <div class="fill" id="recProgressFill"
+            style="height:3px;background:var(--yellow);width:0%;border-radius:2px;transition:width .3s"></div>
+        </div>
+        <div id="recGrid" class="rec-grid"></div>
+        <div style="text-align:center;margin-top:16px">
+          <button class="btn-outline" id="moreRecsBtn" style="display:none" data-i18n="moreRecsBtn">🔄 More
+            recommendations</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-profile">
+      <div class="card">
+        <h2><span class="num">💾</span> <span data-i18n="profileSaveTitle">Save &amp; load profile</span></h2>
+        <div class="row" style="margin-bottom:10px">
+          <button class="btn-yellow" id="exportLightBtn" data-i18n="exportLightBtn">📄 Save profile (light)</button>
+          <button class="btn-outline" id="exportFullBtn" data-i18n="exportFullBtn">📦 Save full profile (with images
+            &amp; details)</button>
+          <label class="btn-outline" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px">
+            <span data-i18n="importBtn">📂 Load profile</span>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+          </label>
+        </div>
+        <p class="hint" data-i18n="profileHint"></p>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">📊</span> <span data-i18n="statsTitle">Your taste dashboard</span></h2>
+        <div class="row" style="margin-bottom:14px">
+          <button class="btn-yellow" id="refreshStatsBtn" data-i18n="refreshStatsBtn">🔄 Refresh stats</button>
+          <span class="hint" id="statsStatus"></span>
+        </div>
+        <div id="statsBody">
+          <div class="empty-state" data-i18n="statsEmpty"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="num">🗑</span> <span data-i18n="manageTitle">Data management</span></h2>
+        <div class="row">
+          <button class="btn-danger" id="clearAllBtn" style="border:1px solid var(--danger)"
+            data-i18n="clearAllBtn">Clear all data</button>
+        </div>
+        <p class="hint" data-i18n="manageHint"></p>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-settings">
+      <div class="card">
+        <h2><span class="num">⚙</span> <span data-i18n="settingsApiTitle">TMDB API key</span></h2>
+        <div class="row">
+          <input type="text" id="apiKeyInput" data-i18n-placeholder="apiPlaceholder" placeholder="TMDB API Key (v3)"
+            style="direction:ltr;text-align:left;font-family:monospace;font-size:.82rem">
+          <button class="btn-yellow" id="saveApiKeyBtn" data-i18n="saveApiKeyBtn">Save</button>
+        </div>
+        <div id="apiKeyStatus" class="hint" style="margin-top:6px;color:var(--success)"></div>
+        <p class="hint"><span data-i18n="apiKeyHint1">The key is preconfigured and stored in your browser. For a new
+            key, visit</span> <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener"
+            data-i18n="apiKeyHint2">this page</a>.</p>
+      </div>
+      <div class="card">
+        <h2><span class="num">ℹ</span> <span data-i18n="settingsAboutTitle">About the algorithm</span></h2>
+        <p style="font-size:.85rem;color:var(--text-muted);line-height:1.8" data-i18n-html="algoDescription"></p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="progress-overlay" id="progressOverlay">
+    <div class="progress-box">
+      <h3 id="progressTitle" data-i18n="progressProcessing">Processing...</h3>
+      <div class="msg" id="progressMsg"></div>
+      <div class="progress-outer">
+        <div class="progress-inner" id="progressInner"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      //  i18n DICTIONARY
+      // ============================================================
+      const I18N = {
+        en: {
+          pageTitle: 'Smart Movie & Series Recommender',
+          appTitle: '🎬 Smart Movie & Series Recommender',
+          appSubtitle: 'We analyze your taste and find the best unseen recommendations for you',
+          twitter: 'Twitter',
+          github: 'GitHub',
+
+          tabRecs: '🎯 Recommendations',
+          tabProfile: '👤 Profile & Stats',
+          tabSettings: '⚙️ Settings',
+
+          step1Title: 'Search & add a movie or series',
+          searchPlaceholder: 'Search for a movie or series...',
+          searchBtn: 'Search',
+          searching: 'Searching...',
+          noResults: 'No results found.',
+          addBtn: 'Add',
+
+          step2Title: 'Smart recommendation filters',
+          filterYearFrom: 'From year',
+          filterYearTo: 'To year',
+          filterYearFromPh: 'e.g. 1990',
+          filterYearToPh: 'e.g. 2025',
+          filterType: 'Type',
+          filterTypeAll: 'All',
+          filterTypeMovie: 'Movies only',
+          filterTypeTv: 'TV only',
+          filterMinRating: 'Minimum rating',
+          filterMinRatingAll: 'All',
+          filterMinRating6: '6+',
+          filterMinRating7: '7+',
+          filterMinRating75: '7.5+',
+          filterMinRating8: '8+',
+          filterGenres: 'Genres (multiple)',
+          filterGenreHint: 'If no genre is selected, the genre filter is not applied.',
+
+          step3Title: 'My lists',
+          subtabFavs: '❤️ Favorites',
+          subtabWatched: '👁 Watched',
+          favsEmpty: 'You have not added any titles yet.',
+          watchedEmpty: 'You have not added anything to watched yet.',
+          shareFavsBtn: '📋 Copy favorites list',
+          recommendBtn: '🎯 Get smart recommendations',
+          recsTitle: 'Special recommendations for you',
+          moreRecsBtn: '🔄 More recommendations',
+
+          profileSaveTitle: 'Save & load profile',
+          exportLightBtn: '📄 Save profile (light)',
+          exportFullBtn: '📦 Save full profile (with images & details)',
+          importBtn: '📂 Load profile',
+          profileHint: 'The "light" file contains only your lists and settings. The "full" file contains item details and poster images (base64) for offline viewing. When loading, items without a TMDB ID are automatically searched and resolved.',
+
+          statsTitle: 'Your taste dashboard',
+          refreshStatsBtn: '🔄 Refresh stats',
+          statsEmpty: 'To see stats, first add some titles to your list and click "Refresh stats".',
+          statsNoData: 'No analyzable titles available.',
+
+          manageTitle: 'Data management',
+          clearAllBtn: 'Clear all data',
+          manageHint: 'This will clear your favorites, watched and seen recommendations (cached images and API key are preserved).',
+          confirmClear: 'Clear all list, watched and recommendation data?',
+          toastCleared: 'All data cleared',
+
+          settingsApiTitle: 'TMDB API key',
+          apiPlaceholder: 'TMDB API Key (v3)',
+          saveApiKeyBtn: 'Save',
+          apiKeySavedStatus: '✅ API key is set.',
+          apiKeyMissingStatus: '⚠️ API key is not set.',
+          apiKeySavedConfirmed: '✅ API key saved.',
+          apiKeyHint1: 'The key is preconfigured and stored in your browser. For a new key, visit',
+          apiKeyHint2: 'this page',
+          settingsAboutTitle: 'About the algorithm',
+          algoDescription: 'This app combines several algorithms:<br>' +
+            '• <strong style="color:var(--yellow)">TF-IDF + Cosine Similarity</strong> over genres, keywords, director/creator, cast, production company and country<br>' +
+            '• <strong style="color:var(--yellow)">TMDB Recommendations signals</strong> (implicit collaborative filtering)<br>' +
+            '• <strong style="color:var(--yellow)">Quality (vote_average)</strong> and <strong style="color:var(--yellow)">popularity</strong> as auxiliary factors<br>' +
+            '• <strong style="color:var(--yellow)">Order weighting</strong> (earlier items have more influence)<br>' +
+            '• <strong style="color:var(--yellow)">MMR (Maximal Marginal Relevance)</strong> for result diversity<br>' +
+            '• <strong style="color:var(--yellow)">Year, genre, type and rating filters</strong> for further personalization',
+
+          statTotal: 'Total',
+          statMovies: 'Movies',
+          statTv: 'Series',
+          statAvgRating: 'Avg. rating',
+          statAvgYear: 'Avg. year',
+          statTopGenres: 'Favorite genres',
+          statTopDecades: 'Favorite decades',
+          statTopDirectors: 'Favorite directors / creators',
+          statTopActors: 'Favorite actors',
+          statTopCountries: 'Countries',
+          statTopCompanies: 'Companies / networks',
+          noData: '—',
+
+          typeMovie: 'Movie',
+          typeTv: 'Series',
+          badgeUnresolved: 'Unresolved',
+
+          matchLabel: 'Match',
+          noPoster: 'No poster',
+          addFavBtn: '❤️ Favorite',
+          addWatchedBtn: '👁 Watched',
+          addedFav: '✓ Added',
+          addedWatched: '✓ Watched',
+
+          progressProcessing: 'Processing...',
+
+          toastApiKeyEmpty: 'Please enter an API key',
+          toastApiKeySaved: 'API key saved',
+          toastAlreadyFav: 'This item is already in favorites',
+          toastAlreadyWatched: 'This item is already in watched',
+          toastAddedFav: '"{title}" added to favorites',
+          toastAddedWatched: 'Added to watched',
+          toastCopied: 'Copied',
+          toastNoApiKey: 'API key is not set',
+          toastNeed2Favs: 'Add at least 2 items',
+          toastProfileLight: 'Profile (light) downloaded',
+          toastProfileFull: 'Full archive downloaded',
+          toastListEmpty: 'The list is empty',
+          toastProfileLoaded: 'Profile loaded: {n} items',
+          toastProfileLoadedDetail: 'Profile loaded: {n} items ({r} resolved) — {f} unresolved',
+          toastImportErr: 'Error loading: {msg}',
+          toastFileErr: 'Invalid file format. Must be a profile from this app.',
+          toastFavFetchFail: 'Could not fetch details for your favorites.',
+          toastNoCandidate: 'No candidates found. Broaden your filters.',
+          toastNoCandidateDetails: 'Could not fetch candidate details.',
+
+          recAnalyzing: 'Analyzing your taste...',
+          recFinding: 'Finding candidates...',
+          recAnalyzingN: 'Analyzing {n} candidates...',
+          recSummary: 'Based on <strong>{n}</strong> items in your list, these are your best picks.',
+
+          exportProgressTitle: 'Full archive',
+          exportProgressMsg: 'Collecting details and images...',
+          exportProgressN: 'Processing {i} of {n}...',
+          exportPreparing: 'Preparing file...',
+          importProgressTitle: 'Loading profile',
+          importProgressMsg: 'Resolving {n} items...',
+          importProgressN: 'Resolving {i} of {n}'
+        },
+        fa: {
+          pageTitle: 'پیشنهاددهنده هوشمند فیلم و سریال',
+          appTitle: '🎬 پیشنهاددهنده هوشمند فیلم و سریال',
+          appSubtitle: 'سلیقه‌ات را تحلیل می‌کنیم و بهترین پیشنهادهای ندیده را برایت پیدا می‌کنیم',
+          twitter: 'توییتر',
+          github: 'گیت‌هاب',
+
+          tabRecs: '🎯 پیشنهادها',
+          tabProfile: '👤 پروفایل و آمار',
+          tabSettings: '⚙️ تنظیمات',
+
+          step1Title: 'جستجو و افزودن فیلم یا سریال',
+          searchPlaceholder: 'نام فیلم یا سریال را جستجو کنید...',
+          searchBtn: 'جستجو',
+          searching: 'در حال جستجو...',
+          noResults: 'نتیجه‌ای پیدا نشد.',
+          addBtn: 'افزودن',
+
+          step2Title: 'فیلترهای هوشمند پیشنهاد',
+          filterYearFrom: 'از سال',
+          filterYearTo: 'تا سال',
+          filterYearFromPh: 'مثلاً 1990',
+          filterYearToPh: 'مثلاً 2025',
+          filterType: 'نوع',
+          filterTypeAll: 'همه',
+          filterTypeMovie: 'فقط فیلم',
+          filterTypeTv: 'فقط سریال',
+          filterMinRating: 'حداقل امتیاز',
+          filterMinRatingAll: 'همه',
+          filterMinRating6: '۶ به بالا',
+          filterMinRating7: '۷ به بالا',
+          filterMinRating75: '۷.۵ به بالا',
+          filterMinRating8: '۸ به بالا',
+          filterGenres: 'ژانرها (چندتایی)',
+          filterGenreHint: 'اگر ژانری انتخاب نشود، فیلتر ژانر اعمال نمی‌شود.',
+
+          step3Title: 'لیست‌های من',
+          subtabFavs: '❤️ علاقه‌مندی‌ها',
+          subtabWatched: '👁 دیده‌شده‌ها',
+          favsEmpty: 'هنوز فیلمی اضافه نکرده‌اید.',
+          watchedEmpty: 'هنوز چیزی به دیده‌شده‌ها اضافه نکرده‌اید.',
+          shareFavsBtn: '📋 کپی لیست علاقه‌مندی‌ها',
+          recommendBtn: '🎯 پیشنهاد هوشمند بده',
+          recsTitle: 'پیشنهادهای ویژه برای شما',
+          moreRecsBtn: '🔄 پیشنهادهای بیشتر',
+
+          profileSaveTitle: 'ذخیره و بارگذاری پروفایل',
+          exportLightBtn: '📄 ذخیره پروفایل (سبک)',
+          exportFullBtn: '📦 ذخیره پروفایل کامل (با تصاویر و جزئیات)',
+          importBtn: '📂 بارگذاری پروفایل',
+          profileHint: 'فایل «سبک» فقط شامل لیست و تنظیمات است. فایل «کامل» شامل جزئیات فیلم‌ها و تصاویر کاور (base64) است که برای نمایش آفلاین مناسب است. هنگام بارگذاری، اگر آیتم‌ها شناسه TMDB نداشته باشند، به‌طور خودکار جستجو و شناسایی می‌شوند.',
+
+          statsTitle: 'داشبورد سلیقه شما',
+          refreshStatsBtn: '🔄 بروزرسانی آمار',
+          statsEmpty: 'برای مشاهده آمار، ابتدا فیلم‌هایی به لیست اضافه کنید و روی «بروزرسانی آمار» کلیک کنید.',
+          statsNoData: 'داده‌ای برای نمایش نیست.',
+
+          manageTitle: 'مدیریت داده‌ها',
+          clearAllBtn: 'پاک کردن همه داده‌ها',
+          manageHint: 'این عمل لیست علاقه‌مندی‌ها، دیده‌شده‌ها و پیشنهادات دیده‌شده را پاک می‌کند (تصاویر کش‌شده و کلید API حفظ می‌شوند).',
+          confirmClear: 'همه داده‌های لیست، دیده‌شده و پیشنهادات پاک شود؟',
+          toastCleared: 'همه داده‌ها پاک شد',
+
+          settingsApiTitle: 'کلید API تماشا (TMDB)',
+          apiPlaceholder: 'TMDB API Key (v3)',
+          saveApiKeyBtn: 'ذخیره',
+          apiKeySavedStatus: '✅ کلید API تنظیم شده است.',
+          apiKeyMissingStatus: '⚠️ کلید API وارد نشده است.',
+          apiKeySavedConfirmed: '✅ کلید API ذخیره شد.',
+          apiKeyHint1: 'کلید از پیش تنظیم شده و در مرورگر شما ذخیره می‌شود. برای دریافت کلید جدید به',
+          apiKeyHint2: 'این صفحه',
+          settingsAboutTitle: 'درباره الگوریتم',
+          algoDescription: 'این برنامه از ترکیب چند الگوریتم استفاده می‌کند:<br>' +
+            '• <strong style="color:var(--yellow)">TF-IDF + Cosine Similarity</strong> روی ویژگی‌های ژانر، کلمات کلیدی، کارگردان/سازنده، بازیگران، شرکت تولید و کشور<br>' +
+            '• <strong style="color:var(--yellow)">سیگنال‌های TMDB Recommendations</strong> (نوعی collaborative filtering ضمنی)<br>' +
+            '• <strong style="color:var(--yellow)">کیفیت (vote_average)</strong> و <strong style="color:var(--yellow)">محبوبیت</strong> به‌عنوان عوامل کمکی<br>' +
+            '• <strong style="color:var(--yellow)">وزن‌دهی به ترتیب</strong> (موارد اول لیست تأثیر بیشتری دارند)<br>' +
+            '• <strong style="color:var(--yellow)">MMR (Maximal Marginal Relevance)</strong> برای ایجاد تنوع در نتایج<br>' +
+            '• <strong style="color:var(--yellow)">فیلترهای سال، ژانر، نوع و امتیاز</strong> برای شخصی‌سازی بیشتر',
+
+          statTotal: 'کل',
+          statMovies: 'فیلم',
+          statTv: 'سریال',
+          statAvgRating: 'میانگین امتیاز',
+          statAvgYear: 'میانگین سال',
+          statTopGenres: 'ژانرهای محبوب',
+          statTopDecades: 'دهه‌های محبوب',
+          statTopDirectors: 'کارگردانان/سازندگان محبوب',
+          statTopActors: 'بازیگران محبوب',
+          statTopCountries: 'کشورها',
+          statTopCompanies: 'شرکت‌ها/شبکه‌ها',
+          noData: '—',
+
+          typeMovie: 'فیلم',
+          typeTv: 'سریال',
+          badgeUnresolved: 'شناسایی نشد',
+
+          matchLabel: 'تطابق',
+          noPoster: 'بدون پوستر',
+          addFavBtn: '❤️ علاقه‌مندی',
+          addWatchedBtn: '👁 دیدم',
+          addedFav: '✓ اضافه شد',
+          addedWatched: '✓ دیده شد',
+
+          progressProcessing: 'در حال پردازش...',
+
+          toastApiKeyEmpty: 'کلید API را وارد کنید',
+          toastApiKeySaved: 'کلید API ذخیره شد',
+          toastAlreadyFav: 'این مورد قبلاً اضافه شده است',
+          toastAlreadyWatched: 'این مورد قبلاً در دیده‌شده‌ها هست',
+          toastAddedFav: '«{title}» به علاقه‌مندی‌ها اضافه شد',
+          toastAddedWatched: 'به دیده‌شده‌ها اضافه شد',
+          toastCopied: 'کپی شد',
+          toastNoApiKey: 'کلید API تنظیم نشده',
+          toastNeed2Favs: 'حداقل ۲ مورد اضافه کنید',
+          toastProfileLight: 'پروفایل (سبک) دانلود شد',
+          toastProfileFull: 'آرشیو کامل دانلود شد',
+          toastListEmpty: 'لیست خالی است',
+          toastProfileLoaded: 'پروفایل بارگذاری شد: {n} آیتم',
+          toastProfileLoadedDetail: 'پروفایل بارگذاری شد: {n} آیتم ({r} شناسایی شد) — {f} مورد شناسایی نشد',
+          toastImportErr: 'خطا در بارگذاری: {msg}',
+          toastFileErr: 'فرمت فایل نامعتبر است. باید یک فایل پروفایل این برنامه باشد.',
+          toastFavFetchFail: 'اطلاعات فیلم‌های شما دریافت نشد.',
+          toastNoCandidate: 'کاندیدی پیدا نشد. فیلترها را بازتر کنید.',
+          toastNoCandidateDetails: 'جزئیات کاندیدها دریافت نشد.',
+
+          recAnalyzing: 'در حال تحلیل سلیقه شما...',
+          recFinding: 'در حال جستجوی کاندیدها...',
+          recAnalyzingN: 'در حال تحلیل {n} کاندید...',
+          recSummary: 'بر اساس <strong>{n}</strong> مورد در لیست شما، این‌ها بهترین پیشنهادها هستند.',
+
+          exportProgressTitle: 'آرشیو کامل',
+          exportProgressMsg: 'در حال جمع‌آوری جزئیات و تصاویر...',
+          exportProgressN: 'در حال پردازش {i} از {n}...',
+          exportPreparing: 'در حال آماده‌سازی فایل...',
+          importProgressTitle: 'بارگذاری پروفایل',
+          importProgressMsg: 'در حال شناسایی {n} آیتم...',
+          importProgressN: 'شناسایی {i} از {n}'
+        }
+      };
+
+      // ============================================================
+      //  CONFIG
+      // ============================================================
+      const DEFAULT_API_KEY = '';
+      const LS_KEY_API = 'cinerec_api_key_v3';
+      const LS_KEY_FAVS = 'cinerec_favorites_v3';
+      const LS_KEY_WATCHED = 'cinerec_watched_v3';
+      const LS_KEY_SEEN = 'cinerec_seen_recs_v3';
+      const LS_KEY_FILTERS = 'cinerec_filters_v3';
+      const LS_KEY_CACHE = 'cinerec_cache_v3';
+      const LS_KEY_LANG = 'lang';
+      const IMG_BASE = 'https://image.tmdb.org/t/p/';
+      const TMDB_BASE = 'https://api.themoviedb.org/3';
+      const BASE_WEIGHTS = { genre: 3.0, keyword: 2.2, director: 2.5, cast: 1.2, company: 1.0, country: 0.6 };
+      const SCORE_WEIGHTS = { content: 0.50, tmdbRec: 0.20, quality: 0.18, popularity: 0.12 };
+      const MMR_LAMBDA = 0.30;
+      const RESOLVE_BATCH = 4;
+
+      // ============================================================
+      //  STATE
+      // ============================================================
+      const S = {
+        lang: 'en',
+        apiKey: '', favorites: [], watched: [], seenRecs: [],
+        detailsCache: new Map(),
+        filters: { yearFrom: '', yearTo: '', genres: [], mediaType: 'all', minRating: 0 },
+        allGenres: [],
+        currentRecs: [],
+        pageCursor: 1,
+        initialized: false
+      };
+
+      // ============================================================
+      //  DOM
+      // ============================================================
+      const $ = id => document.getElementById(id);
+      const el = {
+        searchInput: $('searchInput'), searchBtn: $('searchBtn'), searchResults: $('searchResults'),
+        toggleFiltersBtn: $('toggleFiltersBtn'), filtersBody: $('filtersBody'),
+        yearFrom: $('yearFrom'), yearTo: $('yearTo'), mediaTypeFilter: $('mediaTypeFilter'),
+        minRatingFilter: $('minRatingFilter'), genreBox: $('genreBox'),
+        favoriteList: $('favoriteList'), favoriteEmpty: $('favoriteEmpty'), favCount: $('favCount'), shareFavsBtn: $('shareFavsBtn'),
+        watchedList: $('watchedList'), watchedEmpty: $('watchedEmpty'), watchedCount: $('watchedCount'),
+        recommendBtn: $('recommendBtn'), recSection: $('recSection'), recStatus: $('recStatus'),
+        recGrid: $('recGrid'), moreRecsBtn: $('moreRecsBtn'), recProgressBar: $('recProgressBar'), recProgressFill: $('recProgressFill'),
+        apiKeyInput: $('apiKeyInput'), saveApiKeyBtn: $('saveApiKeyBtn'), apiKeyStatus: $('apiKeyStatus'),
+        exportLightBtn: $('exportLightBtn'), exportFullBtn: $('exportFullBtn'), importFile: $('importFile'),
+        refreshStatsBtn: $('refreshStatsBtn'), statsStatus: $('statsStatus'), statsBody: $('statsBody'),
+        clearAllBtn: $('clearAllBtn'),
+        progressOverlay: $('progressOverlay'), progressTitle: $('progressTitle'), progressMsg: $('progressMsg'), progressInner: $('progressInner'),
+        toast: $('toast')
+      };
+
+      // ============================================================
+      //  i18n HELPERS
+      // ============================================================
+      function t(key, params) {
+        let s = (I18N[S.lang] && I18N[S.lang][key]);
+        if (s == null) s = I18N.en[key];
+        if (s == null) s = key;
+        if (params) {
+          s = String(s).replace(/\{(\w+)\}/g, (m, k) => (params[k] != null ? params[k] : m));
+        }
+        return s;
+      }
+      function applyI18n() {
+        document.title = t('pageTitle');
+        document.querySelectorAll('[data-i18n]').forEach(node => {
+          const key = node.getAttribute('data-i18n');
+          const val = t(key);
+          if (val != null) node.textContent = val;
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach(node => {
+          const key = node.getAttribute('data-i18n-html');
+          const val = t(key);
+          if (val != null) node.innerHTML = val;
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(node => {
+          const key = node.getAttribute('data-i18n-placeholder');
+          const val = t(key);
+          if (val != null) node.placeholder = val;
+        });
+        // dynamic per-item labels
+        document.querySelectorAll('.type-badge').forEach(node => {
+          if (node.classList.contains('type-tv')) node.textContent = t('typeTv');
+          else if (node.classList.contains('type-movie')) node.textContent = t('typeMovie');
+        });
+        document.querySelectorAll('.badge-unresolved').forEach(node => node.textContent = t('badgeUnresolved'));
+        document.querySelectorAll('.match[data-match-pct]').forEach(node => {
+          node.textContent = t('matchLabel') + ' ' + node.getAttribute('data-match-pct') + '%';
+        });
+        // language toggle button text
+        const btn = $('langToggleBtn');
+        if (btn) btn.textContent = S.lang === 'en' ? '🌐 EN / FA' : '🌐 FA / EN';
+      }
+      function applyLangAttr(lang) {
+        document.documentElement.lang = lang === 'fa' ? 'fa' : 'en';
+        document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+      }
+      function tmdbLang() { return S.lang === 'fa' ? 'fa-IR' : 'en-US'; }
+
+      // ============================================================
+      //  UTILS
+      // ============================================================
+      function showToast(msg, type) {
+        el.toast.textContent = msg;
+        el.toast.className = 'toast show ' + (type || '');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => { el.toast.className = 'toast'; }, 3800);
+      }
+      function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+      function imgUrl(path, size) { return path ? IMG_BASE + (size || 'w200') + path : ''; }
+      function yearOf(item) { return (item.release_date || item.first_air_date || '').slice(0, 4); }
+      function typeLabel(mt) { return mt === 'tv' ? t('typeTv') : t('typeMovie'); }
+      function typeBadgeClass(mt) { return mt === 'tv' ? 'type-tv' : 'type-movie'; }
+      function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+      function showProgress(title, msg, pct) {
+        el.progressOverlay.classList.add('show');
+        el.progressTitle.textContent = title || t('progressProcessing');
+        el.progressMsg.textContent = msg || '';
+        el.progressInner.style.width = (pct || 0) + '%';
+      }
+      function hideProgress() { el.progressOverlay.classList.remove('show'); }
+
+      // ============================================================
+      //  STORAGE
+      // ============================================================
+      function loadJSON(key, def) { try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : def; } catch (e) { return def; } }
+      function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { console.warn('save failed', key, e); } }
+      function persist() {
+        saveJSON(LS_KEY_FAVS, S.favorites);
+        saveJSON(LS_KEY_WATCHED, S.watched);
+        saveJSON(LS_KEY_SEEN, S.seenRecs);
+        saveJSON(LS_KEY_FILTERS, S.filters);
+        try { saveJSON(LS_KEY_CACHE, [...S.detailsCache.entries()]); } catch (e) { }
+      }
+
+      // ============================================================
+      //  TMDB
+      // ============================================================
+      async function tmdbFetch(path, params) {
+        if (!S.apiKey) throw new Error(t('toastNoApiKey'));
+        params = Object.assign({}, params || {});
+        params.api_key = S.apiKey;
+        const qs = new URLSearchParams(params).toString();
+        const direct = TMDB_BASE + path + '?' + qs;
+        try {
+          const res = await fetch(direct, { headers: { accept: 'application/json' } });
+          if (res.ok) return await res.json();
+          if (res.status === 401) throw new Error('Invalid API key.');
+          if (res.status === 429) throw new Error('Rate limited. Please wait.');
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.status_message || ('HTTP ' + res.status));
+        } catch (e) {
+          if (e.message === 'Invalid API key.' || e.message.indexOf('Rate limited') === 0) throw e;
+          const proxies = ['https://corsproxy.io/?', 'https://api.allorigins.win/raw?url='];
+          for (const prefix of proxies) {
+            try {
+              const res2 = await fetch(prefix + encodeURIComponent(direct));
+              if (res2.ok) return await res2.json();
+            } catch (e2) { }
+          }
+          throw new Error('Failed to reach TMDB. Check your network or API key.');
+        }
+      }
+
+      async function fetchDetails(item) {
+        const mt = item.media_type || 'movie';
+        const k = mt + ':' + item.id;
+        if (S.detailsCache.has(k)) return S.detailsCache.get(k);
+        const path = '/' + mt + '/' + item.id;
+        const append = mt === 'movie' ? 'credits,keywords,recommendations,similar' : 'aggregate_credits,credits,keywords,recommendations,similar';
+        const d = await tmdbFetch(path, { append_to_response: append, language: tmdbLang() });
+        d.__media_type = mt;
+        S.detailsCache.set(k, d);
+        return d;
+      }
+
+      async function resolveItem(item) {
+        if (item.id && item.media_type) return item;
+        const title = item.title || item.name || '';
+        if (!title) return null;
+        try {
+          const data = await tmdbFetch('/search/multi', { query: title, language: tmdbLang(), include_adult: 'false', page: '1' });
+          const results = (data.results || []).filter(r => r.media_type === 'movie' || r.media_type === 'tv');
+          if (!results.length) return null;
+          const norm = s => (s || '').toLowerCase().replace(/[\s\u200c]+/g, ' ').trim();
+          const wantTitle = norm(title);
+          const wantYear = item.year || '';
+          const wantType = item.media_type;
+          const scored = results.map(r => {
+            const tt = norm(r.title || r.name);
+            const y = yearOf(r);
+            let score = 0;
+            if (tt === wantTitle) score += 100;
+            else if (tt.includes(wantTitle) || wantTitle.includes(tt)) score += 50;
+            if (wantYear && y === wantYear) score += 30;
+            else if (wantYear && Math.abs(parseInt(y, 10) - parseInt(wantYear, 10)) <= 1) score += 10;
+            if (wantType && r.media_type === wantType) score += 15;
+            return { r, score };
+          });
+          scored.sort((a, b) => b.score - a.score);
+          const best = scored[0].r;
+          return {
+            id: best.id, media_type: best.media_type,
+            title: best.title || best.name || title,
+            year: yearOf(best),
+            poster_path: best.poster_path || item.poster_path || null
+          };
+        } catch (e) {
+          console.warn('resolve failed', item, e);
+          return null;
+        }
+      }
+
+      // ============================================================
+      //  FEATURES
+      // ============================================================
+      function extractFeatures(d) {
+        const f = new Map();
+        const mt = d.__media_type || (d.first_air_date ? 'tv' : 'movie');
+        const add = (k, w) => { if (!k) return; const s = String(k); f.set(s, (f.get(s) || 0) + w); };
+        (d.genres || []).forEach(g => add('genre:' + g.id, BASE_WEIGHTS.genre));
+        let kws = [];
+        if (d.keywords) kws = d.keywords.keywords || d.keywords.results || [];
+        kws.forEach(k => add('keyword:' + k.id, BASE_WEIGHTS.keyword));
+        if (mt === 'movie') {
+          (d.credits?.crew || []).filter(c => c.job === 'Director').forEach(x => add('director:' + x.id, BASE_WEIGHTS.director));
+        } else {
+          (d.created_by || []).forEach(x => add('director:' + x.id, BASE_WEIGHTS.director));
+          (d.credits?.crew || []).filter(c => c.job === 'Director').slice(0, 2).forEach(x => add('director:' + x.id, BASE_WEIGHTS.director * 0.6));
+        }
+        if (mt === 'movie') {
+          (d.credits?.cast || []).slice(0, 5).forEach(c => add('cast:' + c.id, BASE_WEIGHTS.cast));
+        } else {
+          const agg = d.aggregate_credits?.cast || [];
+          if (agg.length) agg.slice(0, 5).forEach(c => add('cast:' + c.id, BASE_WEIGHTS.cast));
+          else (d.credits?.cast || []).slice(0, 5).forEach(c => add('cast:' + c.id, BASE_WEIGHTS.cast * 0.8));
+        }
+        if (mt === 'movie') (d.production_companies || []).forEach(c => add('company:' + c.id, BASE_WEIGHTS.company));
+        else { (d.networks || []).forEach(n => add('company:' + n.id, BASE_WEIGHTS.company)); (d.production_companies || []).forEach(c => add('company:' + c.id, BASE_WEIGHTS.company * 0.5)); }
+        if (mt === 'movie') (d.production_countries || []).forEach(c => add('country:' + c.iso_3166_1, BASE_WEIGHTS.country));
+        else (d.origin_country || []).forEach(iso => add('country:' + iso, BASE_WEIGHTS.country));
+        return f;
+      }
+      function l2Norm(m) { let s = 0; m.forEach(v => { s += v * v; }); return Math.sqrt(s); }
+      function cosineSim(a, b) {
+        let dot = 0;
+        a.forEach((v, k) => { if (b.has(k)) dot += v * b.get(k); });
+        const na = l2Norm(a), nb = l2Norm(b);
+        if (!na || !nb) return 0;
+        return dot / (na * nb);
+      }
+      function applyIdf(vecMap, dfMap, N) {
+        const out = new Map();
+        vecMap.forEach((v, k) => {
+          const df = dfMap.get(k) || 0;
+          const idf = Math.log((N + 1) / (df + 1)) + 1;
+          out.set(k, v * idf);
+        });
+        return out;
+      }
+      function quickSimilarity(a, b) {
+        const ag = new Set((a.genres || []).map(g => g.id));
+        const bg = new Set((b.genres || []).map(g => g.id));
+        const inter = [...ag].filter(x => bg.has(x)).length;
+        const union = new Set([...ag, ...bg]).size;
+        const genreSim = union ? inter / union : 0;
+        let dirSim = 0;
+        if ((a.__media_type || 'movie') === (b.__media_type || 'movie')) {
+          const getDirs = d => new Set((d.__media_type === 'tv' ? (d.created_by || []).map(c => c.id) : (d.credits?.crew || []).filter(c => c.job === 'Director').map(c => c.id)));
+          const ad = getDirs(a), bd = getDirs(b);
+          if (ad.size && bd.size) {
+            const di = [...ad].filter(x => bd.has(x)).length;
+            dirSim = di / Math.max(ad.size, bd.size);
+          }
+        }
+        return 0.6 * genreSim + 0.4 * dirSim;
+      }
+      function diversify(sorted, n) {
+        const picked = [];
+        const remaining = [...sorted];
+        while (picked.length < n && remaining.length) {
+          let bestIdx = 0, bestVal = -Infinity;
+          for (let i = 0; i < remaining.length; i++) {
+            const cand = remaining[i];
+            let maxSim = 0;
+            for (const p of picked) { const s = quickSimilarity(cand.detail, p.detail); if (s > maxSim) maxSim = s; }
+            const val = cand.final * (1 - MMR_LAMBDA * maxSim);
+            if (val > bestVal) { bestVal = val; bestIdx = i; }
+          }
+          picked.push(remaining[bestIdx]);
+          remaining.splice(bestIdx, 1);
+        }
+        return picked;
+      }
+
+      // ============================================================
+      //  API KEY
+      // ============================================================
+      function initApiKey() {
+        const k = localStorage.getItem(LS_KEY_API) || DEFAULT_API_KEY;
+        S.apiKey = k;
+        el.apiKeyInput.value = k;
+        if (k) { el.apiKeyStatus.textContent = t('apiKeySavedStatus'); el.apiKeyStatus.style.color = 'var(--success)'; }
+        else { el.apiKeyStatus.textContent = t('apiKeyMissingStatus'); el.apiKeyStatus.style.color = 'var(--danger)'; }
+      }
+      el.saveApiKeyBtn.addEventListener('click', () => {
+        const k = el.apiKeyInput.value.trim();
+        if (!k) { showToast(t('toastApiKeyEmpty'), 'error'); return; }
+        S.apiKey = k;
+        localStorage.setItem(LS_KEY_API, k);
+        el.apiKeyStatus.textContent = t('apiKeySavedConfirmed');
+        el.apiKeyStatus.style.color = 'var(--success)';
+        showToast(t('toastApiKeySaved'), 'success');
+      });
+
+      // ============================================================
+      //  GENRES
+      // ============================================================
+      const FALLBACK_GENRES = {
+        fa: [
+          { id: 28, name: 'اکشن' }, { id: 12, name: 'ماجراجویی' }, { id: 16, name: 'انیمیشن' }, { id: 35, name: 'کمدی' }, { id: 80, name: 'جنایی' }, { id: 99, name: 'مستند' }, { id: 18, name: 'درام' }, { id: 10751, name: 'خانوادگی' }, { id: 14, name: 'فانتزی' }, { id: 36, name: 'تاریخی' }, { id: 27, name: 'ترسناک' }, { id: 10402, name: 'موسیقی' }, { id: 9648, name: 'معمایی' }, { id: 10749, name: 'عاشقانه' }, { id: 878, name: 'علمی‌تخیلی' }, { id: 10770, name: 'فیلم تلویزیونی' }, { id: 53, name: 'دلهره‌آور' }, { id: 10752, name: 'جنگی' }, { id: 37, name: 'وسترن' }
+        ],
+        en: [
+          { id: 28, name: 'Action' }, { id: 12, name: 'Adventure' }, { id: 16, name: 'Animation' }, { id: 35, name: 'Comedy' }, { id: 80, name: 'Crime' }, { id: 99, name: 'Documentary' }, { id: 18, name: 'Drama' }, { id: 10751, name: 'Family' }, { id: 14, name: 'Fantasy' }, { id: 36, name: 'History' }, { id: 27, name: 'Horror' }, { id: 10402, name: 'Music' }, { id: 9648, name: 'Mystery' }, { id: 10749, name: 'Romance' }, { id: 878, name: 'Science Fiction' }, { id: 10770, name: 'TV Movie' }, { id: 53, name: 'Thriller' }, { id: 10752, name: 'War' }, { id: 37, name: 'Western' }
+        ]
+      };
+      async function loadGenres() {
+        const lang = S.lang;
+        try {
+          const [m, tv] = await Promise.all([
+            tmdbFetch('/genre/movie/list', { language: tmdbLang() }),
+            tmdbFetch('/genre/tv/list', { language: tmdbLang() })
+          ]);
+          // guard: if language changed mid-flight, discard
+          if (lang !== S.lang) return;
+          const map = new Map();
+          [...(m.genres || []), ...(tv.genres || [])].forEach(g => { if (!map.has(g.id)) map.set(g.id, g.name); });
+          S.allGenres = [...map.entries()].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name, lang === 'fa' ? 'fa' : 'en'));
+          renderGenreBox();
+        } catch (e) {
+          if (lang !== S.lang) return;
+          S.allGenres = FALLBACK_GENRES[lang] || FALLBACK_GENRES.en;
+          renderGenreBox();
+        }
+      }
+      function renderGenreBox() {
+        el.genreBox.innerHTML = '';
+        S.allGenres.forEach(g => {
+          const chip = document.createElement('span');
+          chip.className = 'genre-chip' + (S.filters.genres.includes(g.id) ? ' selected' : '');
+          chip.textContent = g.name;
+          chip.addEventListener('click', () => {
+            const idx = S.filters.genres.indexOf(g.id);
+            if (idx >= 0) S.filters.genres.splice(idx, 1);
+            else S.filters.genres.push(g.id);
+            chip.classList.toggle('selected');
+            persist();
+          });
+          el.genreBox.appendChild(chip);
+        });
+      }
+
+      // ============================================================
+      //  SEARCH
+      // ============================================================
+      async function doSearch() {
+        const q = el.searchInput.value.trim();
+        if (!q) return;
+        el.searchBtn.disabled = true;
+        el.searchResults.innerHTML = '<div class="status"><span class="spinner"></span> ' + esc(t('searching')) + '</div>';
+        try {
+          const data = await tmdbFetch('/search/multi', { query: q, language: tmdbLang(), include_adult: 'false', page: '1' });
+          const results = (data.results || []).filter(r => r.media_type === 'movie' || r.media_type === 'tv').slice(0, 12);
+          if (!results.length) { el.searchResults.innerHTML = '<div class="status">' + esc(t('noResults')) + '</div>'; return; }
+          el.searchResults.innerHTML = '';
+          results.forEach(m => {
+            const div = document.createElement('div');
+            div.className = 'search-item';
+            const title = m.title || m.name || '';
+            const ov = (m.overview || '').trim();
+            div.innerHTML =
+              (m.poster_path ? '<img src="' + imgUrl(m.poster_path, 'w92') + '" alt="" loading="lazy">' : '<div style="width:44px;height:62px;background:#222;border-radius:4px;flex-shrink:0"></div>') +
+              '<div class="info"><div class="title">' + esc(title) + '</div>' +
+              '<div class="sub"><span class="type-badge ' + typeBadgeClass(m.media_type) + '">' + typeLabel(m.media_type) + '</span><span>' + yearOf(m) + '</span>' + (m.vote_average ? '<span>★ ' + Number(m.vote_average).toFixed(1) + '</span>' : '') + '</div>' +
+              (ov ? '<div class="overview">' + esc(ov) + '</div>' : '') + '</div>' +
+              '<button class="btn-yellow btn-sm">' + esc(t('addBtn')) + '</button>';
+            div.querySelector('button').addEventListener('click', ev => { ev.stopPropagation(); addFavoriteFromSearch(m); });
+            div.addEventListener('click', () => addFavoriteFromSearch(m));
+            el.searchResults.appendChild(div);
+          });
+        } catch (e) {
+          el.searchResults.innerHTML = '<div class="status error">' + esc(e.message) + '</div>';
+        } finally { el.searchBtn.disabled = false; }
+      }
+      el.searchBtn.addEventListener('click', doSearch);
+      el.searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+      function addFavoriteFromSearch(m) {
+        addFavorite({ id: m.id, media_type: m.media_type, title: m.title || m.name || '', year: yearOf(m), poster_path: m.poster_path || null });
+      }
+
+      // ============================================================
+      //  FAVORITES / WATCHED
+      // ============================================================
+      function updateRecommendBtn() {
+        el.recommendBtn.disabled = S.favorites.length < 2;
+      }
+      function addFavorite(item) {
+        if (!item || !item.id || !item.media_type) return;
+        if (S.favorites.some(f => f.id === item.id && f.media_type === item.media_type)) {
+          showToast(t('toastAlreadyFav'), 'error'); return;
+        }
+        S.favorites.push(item);
+        persist(); renderFavorites(); updateRecommendBtn();
+        showToast(t('toastAddedFav', { title: item.title }), 'success');
+      }
+      function removeFavorite(idx) {
+        if (idx < 0 || idx >= S.favorites.length) return;
+        S.favorites.splice(idx, 1);
+        persist(); renderFavorites(); updateRecommendBtn();
+      }
+      function moveFavorite(idx, dir) {
+        const j = idx + dir;
+        if (j < 0 || j >= S.favorites.length) return;
+        [S.favorites[idx], S.favorites[j]] = [S.favorites[j], S.favorites[idx]];
+        persist(); renderFavorites();
+      }
+      function addWatched(item) {
+        if (!item || !item.id || !item.media_type) return;
+        if (S.watched.some(w => w.id === item.id && w.media_type === item.media_type)) {
+          showToast(t('toastAlreadyWatched'), 'error'); return;
+        }
+        S.watched.push({
+          id: item.id, media_type: item.media_type, title: item.title || '',
+          year: item.year || '', poster_path: item.poster_path || null
+        });
+        persist(); renderWatched();
+        showToast(t('toastAddedWatched'), 'success');
+      }
+      function removeWatched(idx) {
+        if (idx < 0 || idx >= S.watched.length) return;
+        S.watched.splice(idx, 1);
+        persist(); renderWatched();
+      }
+      function renderFavorites() {
+        el.favoriteList.innerHTML = '';
+        el.favoriteEmpty.style.display = S.favorites.length ? 'none' : 'block';
+        el.favCount.textContent = S.favorites.length ? '(' + S.favorites.length + ')' : '';
+        S.favorites.forEach((m, i) => {
+          const li = document.createElement('li');
+          li.className = 'media-item';
+          const poster = m.poster_path
+            ? '<img class="thumb" src="' + imgUrl(m.poster_path, 'w92') + '" alt="" loading="lazy">'
+            : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#555">?</div>';
+          li.innerHTML =
+            '<span class="order">' + (i + 1) + '</span>' + poster +
+            '<div class="info"><div class="title">' + esc(m.title) + '</div>' +
+            '<div class="meta"><span class="type-badge ' + typeBadgeClass(m.media_type) + '">' + typeLabel(m.media_type) + '</span><span>' + esc(m.year) + '</span>' + (m.unresolved ? '<span class="badge-unresolved">' + esc(t('badgeUnresolved')) + '</span>' : '') + '</div></div>' +
+            '<div class="actions">' +
+            '<button class="btn-outline btn-sm" data-act="up" data-idx="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>▲</button>' +
+            '<button class="btn-outline btn-sm" data-act="down" data-idx="' + i + '" ' + (i === S.favorites.length - 1 ? 'disabled' : '') + '>▼</button>' +
+            '<button class="btn-danger" data-act="rm" data-idx="' + i + '">✕</button>' +
+            '</div>';
+          el.favoriteList.appendChild(li);
+        });
+        el.favoriteList.querySelectorAll('button[data-act]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = parseInt(b.dataset.idx, 10);
+            if (b.dataset.act === 'up') moveFavorite(idx, -1);
+            else if (b.dataset.act === 'down') moveFavorite(idx, 1);
+            else removeFavorite(idx);
+          });
+        });
+      }
+      function renderWatched() {
+        el.watchedList.innerHTML = '';
+        el.watchedEmpty.style.display = S.watched.length ? 'none' : 'block';
+        el.watchedCount.textContent = S.watched.length ? '(' + S.watched.length + ')' : '';
+        S.watched.forEach((m, i) => {
+          const li = document.createElement('li');
+          li.className = 'media-item';
+          const poster = m.poster_path
+            ? '<img class="thumb" src="' + imgUrl(m.poster_path, 'w92') + '" alt="" loading="lazy">'
+            : '<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:.6rem;color:#555">?</div>';
+          li.innerHTML =
+            '<span class="order">' + (i + 1) + '</span>' + poster +
+            '<div class="info"><div class="title">' + esc(m.title) + '</div>' +
+            '<div class="meta"><span class="type-badge ' + typeBadgeClass(m.media_type) + '">' + typeLabel(m.media_type) + '</span><span>' + esc(m.year) + '</span></div></div>' +
+            '<div class="actions"><button class="btn-outline btn-sm" data-act="toFav" data-idx="' + i + '">❤️</button><button class="btn-danger" data-act="rm" data-idx="' + i + '">✕</button></div>';
+          el.watchedList.appendChild(li);
+        });
+        el.watchedList.querySelectorAll('button[data-act]').forEach(b => {
+          b.addEventListener('click', () => {
+            const idx = parseInt(b.dataset.idx, 10);
+            if (b.dataset.act === 'rm') removeWatched(idx);
+            else if (b.dataset.act === 'toFav') {
+              const it = S.watched[idx];
+              removeWatched(idx);
+              addFavorite(it);
+            }
+          });
+        });
+      }
+
+      if (el.shareFavsBtn) {
+        el.shareFavsBtn.addEventListener('click', () => {
+          const lines = S.favorites.map(f => (f.title || '') + ' ' + (f.year || '')).join('\n');
+          if (navigator.clipboard) { navigator.clipboard.writeText(lines); showToast(t('toastCopied'), 'success'); }
+          else { showToast(lines, 'success'); }
+        });
+      }
+
+      // ============================================================
+      //  FILTERS
+      // ============================================================
+      function readFilters() {
+        S.filters.yearFrom = el.yearFrom.value;
+        S.filters.yearTo = el.yearTo.value;
+        S.filters.mediaType = el.mediaTypeFilter.value;
+        S.filters.minRating = parseFloat(el.minRatingFilter.value) || 0;
+        persist();
+      }
+      function loadFilters() {
+        el.yearFrom.value = S.filters.yearFrom || '';
+        el.yearTo.value = S.filters.yearTo || '';
+        el.mediaTypeFilter.value = S.filters.mediaType || 'all';
+        el.minRatingFilter.value = String(S.filters.minRating || 0);
+      }
+      [el.yearFrom, el.yearTo, el.mediaTypeFilter, el.minRatingFilter].forEach(inp => {
+        inp.addEventListener('change', readFilters);
+      });
+      el.toggleFiltersBtn.addEventListener('click', () => {
+        const open = el.filtersBody.style.display === 'none';
+        el.filtersBody.style.display = open ? 'block' : 'none';
+        el.toggleFiltersBtn.textContent = open ? '▴' : '▾';
+      });
+
+      // ============================================================
+      //  RECOMMENDATION ENGINE
+      // ============================================================
+      function setRecProgress(pct) {
+        el.recProgressBar.style.display = 'block';
+        el.recProgressFill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+      }
+      function hideRecProgress() { el.recProgressBar.style.display = 'none'; el.recProgressFill.style.width = '0%'; }
+
+      async function generateRecommendations(opts) {
+        opts = opts || {};
+        const isMore = !!opts.more;
+        if (S.favorites.length < 2) { showToast(t('toastNeed2Favs'), 'error'); return; }
+        if (!S.apiKey) { showToast(t('toastNoApiKey'), 'error'); return; }
+
+        readFilters();
+        el.recommendBtn.disabled = true;
+        el.moreRecsBtn.disabled = true;
+        el.recSection.style.display = 'block';
+        if (!isMore) { el.recGrid.innerHTML = ''; S.currentRecs = []; }
+        el.recStatus.innerHTML = '<span class="spinner"></span> ' + esc(t('recAnalyzing'));
+        el.recStatus.className = 'status';
+        setRecProgress(3);
+
+        try {
+          const favDetails = [];
+          for (let i = 0; i < S.favorites.length; i++) {
+            const f = S.favorites[i];
+            if (f.unresolved || !f.id) continue;
+            try { favDetails.push(await fetchDetails(f)); } catch (e) { console.warn('fav fetch fail', f, e); }
+            setRecProgress(3 + (i + 1) / S.favorites.length * 12);
+          }
+          if (!favDetails.length) throw new Error(t('toastFavFetchFail'));
+
+          const orderWeights = favDetails.map((_, i) => Math.max(0.55, 1 - i * 0.05));
+          const favFeatureMaps = favDetails.map(extractFeatures);
+          const rawProfile = new Map();
+          favFeatureMaps.forEach((fm, i) => {
+            const w = orderWeights[i];
+            fm.forEach((v, k) => rawProfile.set(k, (rawProfile.get(k) || 0) + v * w));
+          });
+
+          const recSignal = new Map();
+          favDetails.forEach(d => {
+            const mt = d.__media_type;
+            const paged = d.recommendations;
+            if (paged && Array.isArray(paged.results)) {
+              paged.results.forEach(r => {
+                const k = mt + ':' + r.id;
+                recSignal.set(k, (recSignal.get(k) || 0) + 1);
+              });
+            }
+          });
+          const maxRecSignal = Math.max(1, ...recSignal.values());
+
+          el.recStatus.innerHTML = '<span class="spinner"></span> ' + esc(t('recFinding'));
+          setRecProgress(18);
+          const candidateMap = new Map();
+          const excluded = new Set();
+          S.favorites.forEach(f => { if (f.id) excluded.add(f.media_type + ':' + f.id); });
+          S.watched.forEach(w => { if (w.id) excluded.add(w.media_type + ':' + w.id); });
+          S.seenRecs.forEach(r => { if (r.id) excluded.add(r.media_type + ':' + r.id); });
+
+          function addCandidate(c, mt) {
+            if (!c || !c.id) return;
+            const m = mt || c.media_type || (c.first_air_date ? 'tv' : 'movie');
+            if (m !== 'movie' && m !== 'tv') return;
+            const k = m + ':' + c.id;
+            if (excluded.has(k)) return;
+            if (!candidateMap.has(k)) candidateMap.set(k, Object.assign({}, c, { media_type: m }));
+          }
+          favDetails.forEach(d => {
+            const mt = d.__media_type;
+            ['recommendations', 'similar'].forEach(field => {
+              const p = d[field];
+              if (p && Array.isArray(p.results)) p.results.forEach(r => addCandidate(r, mt));
+            });
+          });
+
+          const genreCounts = new Map();
+          favFeatureMaps.forEach(fm => fm.forEach((v, k) => { if (k.indexOf('genre:') === 0) genreCounts.set(k, (genreCounts.get(k) || 0) + v); }));
+          const userTopGenres = [...genreCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k.split(':')[1]);
+          const genreIdsToQuery = S.filters.genres.length ? S.filters.genres : userTopGenres;
+          const wantTypes = S.filters.mediaType === 'all' ? ['movie', 'tv'] : [S.filters.mediaType];
+          const page = S.pageCursor++;
+          for (const gid of genreIdsToQuery.slice(0, 4)) {
+            for (const mt of wantTypes) {
+              try {
+                const params = {
+                  with_genres: gid, sort_by: 'vote_average.desc',
+                  'vote_count.gte': mt === 'movie' ? '150' : '100',
+                  'vote_average.gte': String(Math.max(6.4, S.filters.minRating)),
+                  include_adult: 'false', language: tmdbLang(), page: String(page)
+                };
+                if (mt === 'movie') {
+                  if (S.filters.yearFrom) params['primary_release_date.gte'] = S.filters.yearFrom + '-01-01';
+                  if (S.filters.yearTo) params['primary_release_date.lte'] = S.filters.yearTo + '-12-31';
+                } else {
+                  if (S.filters.yearFrom) params['first_air_date.gte'] = S.filters.yearFrom + '-01-01';
+                  if (S.filters.yearTo) params['first_air_date.lte'] = S.filters.yearTo + '-12-31';
+                }
+                const d = await tmdbFetch('/discover/' + mt, params);
+                (d.results || []).forEach(r => addCandidate(r, mt));
+              } catch (e) { }
+            }
+          }
+          for (const mt of wantTypes) {
+            try {
+              const params = {
+                sort_by: 'vote_average.desc',
+                'vote_count.gte': mt === 'movie' ? '400' : '250',
+                'vote_average.gte': String(Math.max(7.0, S.filters.minRating)),
+                include_adult: 'false', language: tmdbLang(), page: String(page)
+              };
+              if (S.filters.yearFrom) params[mt === 'movie' ? 'primary_release_date.gte' : 'first_air_date.gte'] = S.filters.yearFrom + '-01-01';
+              if (S.filters.yearTo) params[mt === 'movie' ? 'primary_release_date.lte' : 'first_air_date.lte'] = S.filters.yearTo + '-12-31';
+              const d = await tmdbFetch('/discover/' + mt, params);
+              (d.results || []).forEach(r => addCandidate(r, mt));
+            } catch (e) { }
+          }
+          setRecProgress(35);
+
+          const candidates = [...candidateMap.values()];
+          if (!candidates.length) throw new Error(t('toastNoCandidate'));
+
+          function quickScore(c) {
+            const va = c.vote_average || 0, vc = c.vote_count || 0;
+            return va * Math.log10(vc + 10);
+          }
+          candidates.sort((a, b) => quickScore(b) - quickScore(a));
+          const shortlist = candidates.slice(0, 55);
+          el.recStatus.innerHTML = '<span class="spinner"></span> ' + esc(t('recAnalyzingN', { n: shortlist.length }));
+          setRecProgress(38);
+
+          const candDetails = [];
+          const BATCH = 5;
+          for (let i = 0; i < shortlist.length; i += BATCH) {
+            const batch = shortlist.slice(i, i + BATCH);
+            const res = await Promise.all(batch.map(c => fetchDetails(c).catch(() => null)));
+            res.forEach(d => {
+              if (d) {
+                if (S.filters.minRating && (d.vote_average || 0) < S.filters.minRating) return;
+                const y = parseInt(yearOf(d), 10);
+                if (S.filters.yearFrom && y && y < parseInt(S.filters.yearFrom, 10)) return;
+                if (S.filters.yearTo && y && y > parseInt(S.filters.yearTo, 10)) return;
+                candDetails.push(d);
+              }
+            });
+            setRecProgress(38 + (i + batch.length) / shortlist.length * 27);
+            if (i + BATCH < shortlist.length) await sleep(160);
+          }
+          if (!candDetails.length) throw new Error(t('toastNoCandidateDetails'));
+
+          setRecProgress(68);
+          const candFeatureMaps = candDetails.map(extractFeatures);
+          const dfMap = new Map();
+          candFeatureMaps.forEach(fm => fm.forEach((_, k) => dfMap.set(k, (dfMap.get(k) || 0) + 1)));
+          const N = candFeatureMaps.length || 1;
+          const weightedProfile = applyIdf(rawProfile, dfMap, N);
+          const normProfile = l2Norm(weightedProfile) ? (() => { const n = l2Norm(weightedProfile); const o = new Map(); weightedProfile.forEach((v, k) => o.set(k, v / n)); return o; })() : weightedProfile;
+
+          setRecProgress(76);
+          const maxPop = Math.max(1, ...candDetails.map(d => d.popularity || 0));
+          const scored = candDetails.map((d, idx) => {
+            const weightedCand = applyIdf(candFeatureMaps[idx], dfMap, N);
+            const sim = cosineSim(normProfile, weightedCand);
+            const key = (d.__media_type || 'movie') + ':' + d.id;
+            const recCount = recSignal.get(key) || 0;
+            const recScore = recCount / maxRecSignal;
+            const quality = (d.vote_average || 0) / 10;
+            const popNorm = Math.min(1, (d.popularity || 0) / maxPop);
+            const final = SCORE_WEIGHTS.content * sim + SCORE_WEIGHTS.tmdbRec * recScore + SCORE_WEIGHTS.quality * quality + SCORE_WEIGHTS.popularity * popNorm;
+            return { detail: d, sim, recScore, quality, popNorm, final };
+          });
+          scored.sort((a, b) => b.final - a.final);
+
+          const picked = diversify(scored, 12);
+
+          picked.forEach(p => {
+            const d = p.detail;
+            const mt = d.__media_type || 'movie';
+            if (!S.seenRecs.some(x => x.id === d.id && x.media_type === mt)) {
+              S.seenRecs.push({ id: d.id, media_type: mt });
+            }
+          });
+          persist();
+
+          if (!isMore) el.recGrid.innerHTML = '';
+          picked.forEach(p => {
+            S.currentRecs.push(p);
+            el.recGrid.appendChild(buildRecCard(p));
+          });
+          setRecProgress(100);
+          hideRecProgress();
+          el.recStatus.innerHTML = t('recSummary', { n: S.favorites.length });
+          el.recStatus.style.color = 'var(--text-muted)';
+          el.moreRecsBtn.style.display = 'inline-block';
+          el.moreRecsBtn.disabled = false;
+
+        } catch (e) {
+          console.error(e);
+          el.recStatus.innerHTML = '⚠️ ' + esc(e.message || t('toastImportErr', { msg: '' }));
+          el.recStatus.className = 'status error';
+          hideRecProgress();
+        } finally {
+          el.recommendBtn.disabled = false;
+        }
+      }
+
+      function buildRecCard(p) {
+        const d = p.detail;
+        const mt = d.__media_type || 'movie';
+        const title = d.title || d.name || '—';
+        const year = yearOf(d);
+        const genres = (d.genres || []).map(g => g.name).slice(0, 3).join(', ');
+        const overview = (d.overview || '').trim();
+        const matchPct = Math.round(p.sim * 100);
+        const isFav = S.favorites.some(f => f.id === d.id && f.media_type === mt);
+        const isWatched = S.watched.some(w => w.id === d.id && w.media_type === mt);
+        const card = document.createElement('div');
+        card.className = 'rec-card';
+        card.dataset.key = mt + ':' + d.id;
+        if (isFav) card.classList.add('added');
+        if (isWatched) card.classList.add('watched-mark');
+        card.innerHTML =
+          (d.poster_path ? '<img class="poster" src="' + imgUrl(d.poster_path, 'w342') + '" alt="" loading="lazy">' : '<div class="poster-placeholder">' + esc(t('noPoster')) + '</div>') +
+          '<div class="body">' +
+          '<div class="title" title="' + esc(title) + '">' + esc(title) + '</div>' +
+          '<div class="sub"><span class="type-badge ' + typeBadgeClass(mt) + '">' + typeLabel(mt) + '</span><span>' + year + '</span>' + (genres ? '<span>' + esc(genres) + '</span>' : '') + '</div>' +
+          (overview ? '<div class="overview">' + esc(overview) + '</div>' : '') +
+          '<div class="score-row"><span class="stars">★ ' + (d.vote_average || 0).toFixed(1) + '</span><span class="match" data-match-pct="' + matchPct + '">' + t('matchLabel') + ' ' + matchPct + '%</span></div>' +
+          '<div class="actions">' +
+          '<button class="btn-success btn-sm" data-act="fav"' + (isFav ? ' disabled' : '') + '>' + (isFav ? t('addedFav') : t('addFavBtn')) + '</button>' +
+          '<button class="btn-info btn-sm" data-act="watched"' + (isWatched ? ' disabled' : '') + '>' + (isWatched ? t('addedWatched') : t('addWatchedBtn')) + '</button>' +
+          '</div>' +
+          '</div>';
+        card.querySelector('.title').addEventListener('click', () => {
+          window.open('https://www.themoviedb.org/' + (mt === 'tv' ? 'tv' : 'movie') + '/' + d.id, '_blank', 'noopener');
+        });
+        card.querySelectorAll('button[data-act]').forEach(b => {
+          b.addEventListener('click', () => {
+            if (b.dataset.act === 'fav') {
+              addFavorite({ id: d.id, media_type: mt, title, year, poster_path: d.poster_path || null });
+              card.classList.add('added');
+              b.disabled = true; b.textContent = t('addedFav');
+            } else if (b.dataset.act === 'watched') {
+              addWatched({ id: d.id, media_type: mt, title, year, poster_path: d.poster_path || null });
+              card.classList.add('watched-mark');
+              b.disabled = true; b.textContent = t('addedWatched');
+            }
+          });
+        });
+        return card;
+      }
+
+      el.recommendBtn.addEventListener('click', () => { S.pageCursor = 1; generateRecommendations({ more: false }); });
+      el.moreRecsBtn.addEventListener('click', () => generateRecommendations({ more: true }));
+
+      // ============================================================
+      //  PROFILE EXPORT / IMPORT
+      // ============================================================
+      function downloadBlob(content, filename) {
+        const blob = content instanceof Blob ? content : new Blob([content], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      function timestamp() { return new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19); }
+
+      el.exportLightBtn.addEventListener('click', () => {
+        const data = {
+          type: 'cinerec-profile', version: 3,
+          exported_at: new Date().toISOString(),
+          favorites: S.favorites,
+          watched: S.watched,
+          seen_recommendations: S.seenRecs,
+          settings: { filters: S.filters }
+        };
+        downloadBlob(JSON.stringify(data, null, 2), 'cinerec-profile-' + timestamp() + '.json');
+        showToast(t('toastProfileLight'), 'success');
+      });
+
+      el.exportFullBtn.addEventListener('click', async () => {
+        if (!S.favorites.length) { showToast(t('toastListEmpty'), 'error'); return; }
+        el.exportFullBtn.disabled = true;
+        showProgress(t('exportProgressTitle'), t('exportProgressMsg'), 2);
+        try {
+          const favorites = [];
+          for (let i = 0; i < S.favorites.length; i++) {
+            const f = S.favorites[i];
+            const item = Object.assign({}, f);
+            if (f.id && !f.unresolved) {
+              try { item.details = await fetchDetails(f); } catch (e) { }
+              if (f.poster_path) {
+                try {
+                  const b64 = await fetchAsBase64(imgUrl(f.poster_path, 'w200'));
+                  if (b64) item.poster_data_url = b64;
+                } catch (e) { }
+              }
+            }
+            favorites.push(item);
+            showProgress(t('exportProgressTitle'), t('exportProgressN', { i: i + 1, n: S.favorites.length }), Math.round((i + 1) / S.favorites.length * 95));
+          }
+          const data = {
+            type: 'cinerec-profile-full', version: 3,
+            exported_at: new Date().toISOString(),
+            favorites,
+            watched: S.watched,
+            seen_recommendations: S.seenRecs,
+            settings: { filters: S.filters }
+          };
+          showProgress(t('exportProgressTitle'), t('exportPreparing'), 98);
+          downloadBlob(JSON.stringify(data), 'cinerec-archive-' + timestamp() + '.json');
+          hideProgress();
+          showToast(t('toastProfileFull'), 'success');
+        } catch (e) {
+          hideProgress();
+          showToast(t('toastImportErr', { msg: e.message }), 'error');
+        } finally {
+          el.exportFullBtn.disabled = false;
+        }
+      });
+
+      async function fetchAsBase64(url) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return null;
+          const blob = await res.blob();
+          return await new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        } catch (e) { return null; }
+      }
+
+      el.importFile.addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = '';
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          if (data.type !== 'cinerec-profile' && data.type !== 'cinerec-profile-full') {
+            throw new Error(t('toastFileErr'));
+          }
+          const favs = data.favorites || [];
+          if (!Array.isArray(favs)) throw new Error(t('toastFileErr'));
+
+          const resolved = [], toResolve = [];
+          favs.forEach(f => {
+            if (f.id && f.media_type) resolved.push({ id: f.id, media_type: f.media_type, title: f.title, year: f.year || '', poster_path: f.poster_path || null });
+            else toResolve.push(f);
+          });
+
+          showProgress(t('importProgressTitle'), t('importProgressMsg', { n: toResolve.length }), 2);
+          const newlyResolved = [];
+          const failed = [];
+          for (let i = 0; i < toResolve.length; i++) {
+            const raw = toResolve[i];
+            try {
+              const r = await resolveItem(raw);
+              if (r) newlyResolved.push(r);
+              else failed.push(raw);
+            } catch (e) { failed.push(raw); }
+            showProgress(t('importProgressTitle'), t('importProgressN', { i: i + 1, n: toResolve.length }), Math.round((i + 1) / toResolve.length * 95));
+            if (i % RESOLVE_BATCH === RESOLVE_BATCH - 1) await sleep(120);
+          }
+          hideProgress();
+
+          S.favorites = resolved.concat(newlyResolved);
+          failed.forEach(f => S.favorites.push({ id: null, media_type: f.media_type || 'movie', title: f.title || '', year: f.year || '', poster_path: f.poster_path || null, unresolved: true }));
+          S.watched = (data.watched || []).filter(w => w.id).map(w => ({ id: w.id, media_type: w.media_type, title: w.title || '', year: w.year || '', poster_path: w.poster_path || null }));
+          S.seenRecs = data.seen_recommendations || [];
+          if (data.settings && data.settings.filters) {
+            S.filters = Object.assign({ yearFrom: '', yearTo: '', genres: [], mediaType: 'all', minRating: 0 }, data.settings.filters);
+            loadFilters();
+            renderGenreBox();
+          }
+          favs.forEach(f => {
+            if (f.details && f.id && f.media_type) S.detailsCache.set(f.media_type + ':' + f.id, Object.assign({}, f.details, { __media_type: f.media_type }));
+          });
+          persist();
+          renderFavorites(); renderWatched(); updateRecommendBtn();
+          if (failed.length) {
+            showToast(t('toastProfileLoadedDetail', { n: S.favorites.length, r: newlyResolved.length, f: failed.length }), 'error');
+          } else {
+            showToast(t('toastProfileLoaded', { n: S.favorites.length }), 'success');
+          }
+        } catch (e) {
+          hideProgress();
+          showToast(t('toastImportErr', { msg: e.message }), 'error');
+        }
+      });
+
+      // ============================================================
+      //  STATS
+      // ============================================================
+      async function computeStats() {
+        const valid = S.favorites.filter(f => f.id && !f.unresolved);
+        if (!valid.length) {
+          el.statsBody.innerHTML = '<div class="empty-state">' + esc(t('statsNoData')) + '</div>';
+          return;
+        }
+        el.refreshStatsBtn.disabled = true;
+        el.statsStatus.innerHTML = '<span class="spinner"></span>';
+        try {
+          const details = [];
+          for (let i = 0; i < valid.length; i++) {
+            try { details.push(await fetchDetails(valid[i])); } catch (e) { }
+            if (i % 5 === 4) await sleep(120);
+            if (i % 8 === 0) el.statsStatus.innerHTML = '<span class="spinner"></span> ' + (i + 1) + '/' + valid.length;
+          }
+          el.statsStatus.textContent = '';
+          renderStats(details);
+        } catch (e) {
+          el.statsStatus.textContent = '';
+          showToast(t('toastImportErr', { msg: e.message }), 'error');
+        } finally { el.refreshStatsBtn.disabled = false; }
+      }
+
+      function renderStats(details) {
+        if (!details.length) { el.statsBody.innerHTML = '<div class="empty-state">' + esc(t('statsNoData')) + '</div>'; return; }
+
+        const genreCount = new Map();
+        const decadeCount = new Map();
+        const directorCount = new Map();
+        const actorCount = new Map();
+        const countryCount = new Map();
+        const companyCount = new Map();
+        let movieCount = 0, tvCount = 0;
+        let ratingSum = 0, ratingN = 0, yearSum = 0, yearN = 0;
+
+        details.forEach(d => {
+          const mt = d.__media_type;
+          if (mt === 'tv') tvCount++; else movieCount++;
+          (d.genres || []).forEach(g => genreCount.set(g.name, (genreCount.get(g.name) || 0) + 1));
+          const y = parseInt(yearOf(d), 10);
+          if (y) { yearSum += y; yearN++; decadeCount.set(Math.floor(y / 10) * 10, (decadeCount.get(Math.floor(y / 10) * 10) || 0) + 1); }
+          if (d.vote_average) { ratingSum += d.vote_average; ratingN++; }
+          if (mt === 'movie') {
+            (d.credits?.crew || []).filter(c => c.job === 'Director').forEach(x => directorCount.set(x.name, (directorCount.get(x.name) || 0) + 1));
+          } else {
+            (d.created_by || []).forEach(x => directorCount.set(x.name, (directorCount.get(x.name) || 0) + 1));
+          }
+          const cast = mt === 'movie' ? (d.credits?.cast || []) : (d.aggregate_credits?.cast || d.credits?.cast || []);
+          cast.slice(0, 5).forEach(c => actorCount.set(c.name, (actorCount.get(c.name) || 0) + 1));
+          if (mt === 'movie') {
+            (d.production_countries || []).forEach(c => countryCount.set(c.name, (countryCount.get(c.name) || 0) + 1));
+            (d.production_companies || []).forEach(c => companyCount.set(c.name, (companyCount.get(c.name) || 0) + 1));
+          } else {
+            (d.origin_country || []).forEach(iso => countryCount.set(iso, (countryCount.get(iso) || 0) + 1));
+            (d.networks || []).forEach(n => companyCount.set(n.name, (companyCount.get(n.name) || 0) + 1));
+          }
+        });
+
+        const avgRating = ratingN ? (ratingSum / ratingN).toFixed(2) : '—';
+        const avgYear = yearN ? Math.round(yearSum / yearN) : '—';
+
+        const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+        const maxOf = arr => Math.max(1, ...arr.map(x => x[1]));
+
+        // ---- FIX: bars now render because .bar-fill is display:block and gets a non-zero width
+        function bars(entries) {
+          if (!entries.length) return '<div class="empty-state">' + esc(t('noData')) + '</div>';
+          const mx = maxOf(entries);
+          return entries.map(([name, val]) => {
+            const pct = Math.max(2, Math.round(val / mx * 100));
+            return '<div class="bar-row">' +
+              '<span class="name" title="' + esc(name) + '">' + esc(name) + '</span>' +
+              '<span class="bar-bg"><span class="bar-fill" style="width:' + pct + '%"></span></span>' +
+              '<span class="val">' + val + '</span>' +
+              '</div>';
+          }).join('');
+        }
+        function barsSimple(arr) {
+          if (!arr.length) return '<div class="empty-state">' + esc(t('noData')) + '</div>';
+          const mx = Math.max(1, ...arr.map(x => x[1]));
+          return arr.map(([label, val]) => {
+            const pct = Math.max(2, Math.round(val / mx * 100));
+            return '<div class="bar-row">' +
+              '<span class="name">' + esc(label) + '</span>' +
+              '<span class="bar-bg"><span class="bar-fill" style="width:' + pct + '%"></span></span>' +
+              '<span class="val">' + val + '</span>' +
+              '</div>';
+          }).join('');
+        }
+
+        const decades = [...decadeCount.entries()].sort((a, b) => a[0] - b[0]).map(([d, v]) => [d + 's', v]);
+        const topGenres = top(genreCount, 8);
+        const topDirectors = top(directorCount, 6);
+        const topActors = top(actorCount, 8);
+        const topCountries = top(countryCount, 5);
+        const topCompanies = top(companyCount, 5);
+
+        el.statsBody.innerHTML =
+          '<div class="stats-hero">' +
+          '<div class="stat-box"><div class="val">' + details.length + '</div><div class="lbl">' + esc(t('statTotal')) + '</div></div>' +
+          '<div class="stat-box"><div class="val">' + movieCount + '</div><div class="lbl">' + esc(t('statMovies')) + '</div></div>' +
+          '<div class="stat-box"><div class="val">' + tvCount + '</div><div class="lbl">' + esc(t('statTv')) + '</div></div>' +
+          '<div class="stat-box"><div class="val">' + avgRating + '</div><div class="lbl">' + esc(t('statAvgRating')) + '</div></div>' +
+          '<div class="stat-box"><div class="val">' + avgYear + '</div><div class="lbl">' + esc(t('statAvgYear')) + '</div></div>' +
+          '</div>' +
+          '<div class="stat-section"><h3>' + esc(t('statTopGenres')) + '</h3>' + bars(topGenres) + '</div>' +
+          '<div class="stat-section"><h3>' + esc(t('statTopDecades')) + '</h3>' + barsSimple(decades) + '</div>' +
+          '<div class="stat-cols">' +
+          '<div class="stat-section"><h3>' + esc(t('statTopDirectors')) + '</h3>' + bars(topDirectors) + '</div>' +
+          '<div class="stat-section"><h3>' + esc(t('statTopActors')) + '</h3>' + bars(topActors) + '</div>' +
+          '</div>' +
+          '<div class="stat-cols">' +
+          '<div class="stat-section"><h3>' + esc(t('statTopCountries')) + '</h3>' + bars(topCountries) + '</div>' +
+          '<div class="stat-section"><h3>' + esc(t('statTopCompanies')) + '</h3>' + bars(topCompanies) + '</div>' +
+          '</div>';
+      }
+
+      el.refreshStatsBtn.addEventListener('click', computeStats);
+
+      // ============================================================
+      //  CLEAR
+      // ============================================================
+      el.clearAllBtn.addEventListener('click', () => {
+        if (!confirm(t('confirmClear'))) return;
+        S.favorites = []; S.watched = []; S.seenRecs = []; S.currentRecs = []; S.pageCursor = 1;
+        persist();
+        renderFavorites(); renderWatched(); updateRecommendBtn();
+        el.recSection.style.display = 'none';
+        el.recGrid.innerHTML = '';
+        el.statsBody.innerHTML = '<div class="empty-state">' + esc(t('statsNoData')) + '</div>';
+        showToast(t('toastCleared'), 'success');
+      });
+
+      // ============================================================
+      //  TABS & SUBTABS
+      // ============================================================
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          $(b.dataset.tab).classList.add('active');
+          if (b.dataset.tab === 'tab-profile' && S.favorites.length) {
+            if (el.statsBody.querySelector('.empty-state') || !el.statsBody.innerHTML.trim()) computeStats();
+          }
+        });
+      });
+      document.querySelectorAll('.subtab button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.subtab button').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          const target = b.dataset.subtab;
+          $('favsPanel').style.display = target === 'favs' ? 'block' : 'none';
+          $('watchedPanel').style.display = target === 'watched' ? 'block' : 'none';
+        });
+      });
+
+      // ============================================================
+      //  LANGUAGE CHANGE
+      // ============================================================
+      async function setLanguage(lang) {
+        if (lang !== 'en' && lang !== 'fa') lang = 'en';
+        S.lang = lang;
+        try { localStorage.setItem(LS_KEY_LANG, lang); } catch (e) { }
+
+        applyLangAttr(lang);
+
+        // Clear details cache so it gets refetched in the new language
+        S.detailsCache.clear();
+        try { localStorage.removeItem(LS_KEY_CACHE); } catch (e) { }
+
+        // Translate all static UI
+        applyI18n();
+
+        // Re-render dynamic content with correct type labels / empty states
+        renderFavorites();
+        renderWatched();
+
+        // Re-render current rec cards (type labels, match label, button texts)
+        if (S.currentRecs.length) {
+          el.recGrid.innerHTML = '';
+          S.currentRecs.forEach(p => el.recGrid.appendChild(buildRecCard(p)));
+        }
+
+        // Clear stats body — user must press "Refresh stats" again to get new-language labels
+        if (el.statsBody.querySelector('.stats-hero')) {
+          el.statsBody.innerHTML = '<div class="empty-state">' + esc(t('statsEmpty')) + '</div>';
+        } else if (el.statsBody.querySelector('.empty-state') && S.favorites.length) {
+          el.statsBody.innerHTML = '<div class="empty-state">' + esc(t('statsEmpty')) + '</div>';
+        }
+
+        // Reload genres (names differ per language)
+        loadGenres();
+
+        // Re-apply API key status text
+        if (S.apiKey) { el.apiKeyStatus.textContent = t('apiKeySavedStatus'); el.apiKeyStatus.style.color = 'var(--success)'; }
+        else { el.apiKeyStatus.textContent = t('apiKeyMissingStatus'); el.apiKeyStatus.style.color = 'var(--danger)'; }
+      }
+
+      $('langToggleBtn').addEventListener('click', () => {
+        setLanguage(S.lang === 'en' ? 'fa' : 'en');
+      });
+
+      // ============================================================
+      //  INIT
+      // ============================================================
+      async function init() {
+        // language first
+        S.lang = (localStorage.getItem(LS_KEY_LANG) === 'fa') ? 'fa' : 'en'; // default = English
+        applyLangAttr(S.lang);
+
+        // translate static HTML
+        applyI18n();
+
+        // API key + status (uses t())
+        initApiKey();
+
+        // stored data
+        S.favorites = loadJSON(LS_KEY_FAVS, []);
+        S.watched = loadJSON(LS_KEY_WATCHED, []);
+        S.seenRecs = loadJSON(LS_KEY_SEEN, []);
+        const savedFilters = loadJSON(LS_KEY_FILTERS, null);
+        if (savedFilters) S.filters = Object.assign(S.filters, savedFilters);
+        const savedCache = loadJSON(LS_KEY_CACHE, []);
+        if (Array.isArray(savedCache)) savedCache.forEach(([k, v]) => { if (v) S.detailsCache.set(k, v); });
+
+        loadFilters();
+        renderFavorites();
+        renderWatched();
+        updateRecommendBtn();
+
+        // genre chips (fallback first, then real)
+        S.allGenres = FALLBACK_GENRES[S.lang] || FALLBACK_GENRES.en;
+        renderGenreBox();
+        loadGenres();
+
+        S.initialized = true;
+      }
+
+      init();
+
+    })();
+  </script>
+</body>
+
+</html>
